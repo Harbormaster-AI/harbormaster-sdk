@@ -17,39 +17,24 @@ const Configstore 		    = require('configstore');
 
 self = module.exports =  {
 
+	logoff() {
+		user.storeToken(null);
+	},
+
     authenticated() {
         return user.authenticated();
     },
 
-	// -------------------------------------------------
-	// Handles the authentication of the user,
-	// the user to provide their unique token, assigned
-	// within their profile during registration
-	// -------------------------------------------------		
-	async authenticate (inputToken, hostUrl)  {
 
-			if ( inputToken ) {	// authenticate the token from the remote server
+	authenticateWithGitHub : () => {
 
-				// pull from the config
-                var config 					= require('config');
-                var serverConfig 				= config.get(constants.SERVER_CONFIG);
-                var host 			= self.endpoint();
+		return new Promise(function(resolve, reject) {
+			user.authenticateWithGitHub()
+				.then(function(result) {
+					resolve(result);
+				}).catch(err => reject(err));
+		});
 
-                // use what was provided since it take precedent but do not store it
-                if ( hostUrl )
-                    host = hostUrl;
-
-                return new Promise(function(resolve, reject) {
-                    user.authenticate(inputToken)
-                        .then(function(result) {
-                            user.storeToken( inputToken );	// authenticated for future API calls
-                            user.storeUserId( result.id )   // some APIs need a valid user identifier
-                            resolve( result );
-                    }).catch(err => reject(err));
-                });
-			}
-			else
-				reject( status.error("", constants.TOKEN_VALIDATION_ERROR ) );
 	},
 
 	// -------------------------------------------------
@@ -91,6 +76,42 @@ self = module.exports =  {
 		});
 	},
 
+	deleteModel : (name) => {
+		return new Promise(function(resolve, reject) {
+			modelHandler.delete(name)
+				.then(function(result) {
+					resolve( result );
+				}).catch(err => reject(err));
+		});
+	},
+
+	uploadModel : (modelName, filePath) => {
+		return new Promise(function(resolve, reject) {
+			modelHandler.upload(modelName, filePath)
+				.then(function(result) {
+					resolve( result );
+				}).catch(err => reject(err));
+		});
+	},
+
+	validateModel : (filePath) => {
+		return new Promise(function(resolve, reject) {
+			modelHandler.validate(filePath)
+				.then(function(result) {
+					resolve( result );
+				}).catch(err => reject(err));
+		});
+	},
+
+	downloadModel : (modelName) => {
+		return new Promise(function(resolve, reject) {
+			modelHandler.download(modelName)
+				.then(function(result) {
+					resolve( result );
+				}).catch(err => reject(err));
+		});
+	},
+
 
 	modelIndustries : () => {
 		return new Promise(function(resolve, reject) {
@@ -114,9 +135,9 @@ self = module.exports =  {
 	// Model Related Functions
 	// -------------------------------------------------
 
-	modelProfile : (id) => {
+	modelProfile : (name) => {
 		return new Promise(function(resolve, reject) {
-			modelHandler.profile(id)
+			modelHandler.profile(name)
 				.then(function(result) {
 					resolve( result );
 			}).catch(err => reject(err));
@@ -137,18 +158,18 @@ self = module.exports =  {
 		});
 	},
 
-	blueprintProfile : (id) => {
+	blueprintProfile : (name) => {
 		return new Promise(function(resolve, reject) {
-			blueprintHandler.profile(id)
+			blueprintHandler.profile(name)
 				.then(function(result) {
 					resolve( result );
 			}).catch(err => reject(err));
 		});
 	},
 
-	blueprintOptions : (id) => {
+	blueprintOptions : (name) => {
 		return new Promise(function(resolve, reject) {
-			blueprintHandler.options(id)
+			blueprintHandler.options(name)
 				.then(function(result) {
 					resolve( result );
 			}).catch(err => reject(err));
@@ -177,9 +198,9 @@ self = module.exports =  {
         });
     },
 
-    deleteSystem: (name) => {
+    deleteSystem: (id) => {
         return new Promise(function(resolve,reject) {
-            systemHandler.delete(name)
+            systemHandler.delete(id)
                 .then(function(result) {
                     resolve( result );
                 }).catch(err => reject(err));
